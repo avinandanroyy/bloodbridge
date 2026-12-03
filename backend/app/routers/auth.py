@@ -7,20 +7,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.security import create_access_token, get_current_user
+from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models.enums import EligibilityStatus
 from app.models.user import User
-from app.schemas.auth import (
-    EkycInitiateRequest,
-    EkycInitiateResponse,
-    EkycVerifyRequest,
-    EkycVerifyResponse,
-    GoogleAuthRequest,
-    TokenResponse,
-)
+from app.schemas.auth import GoogleAuthRequest, TokenResponse
 from app.schemas.user import UserRead
-from app.services.ekyc import EkycError, initiate_ekyc, verify_ekyc
 
 logger = logging.getLogger(__name__)
 
@@ -143,55 +135,4 @@ async def google_login(
     return TokenResponse(
         access_token=access_token,
         user=UserRead.model_validate(user),
-    )
-
-
-@router.post("/ekyc/initiate", response_model=EkycInitiateResponse)
-async def ekyc_initiate(
-    payload: EkycInitiateRequest,
-    current_user: User = Depends(get_current_user),
-) -> EkycInitiateResponse:
-    try:
-        reference_id = await initiate_ekyc(payload.aadhaar_number)
-    except EkycError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=str(exc),
-        ) from exc
-
-    return EkycInitiateResponse(
-        reference_id=reference_id,
-        message="OTP sent to the Aadhaar-linked mobile number",
-    )
-
-
-@router.post("/ekyc/verify", response_model=EkycVerifyResponse)
-async def ekyc_verify(
-    payload: EkycVerifyRequest,
-    current_user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-) -> EkycVerifyResponse:
-    try:
-        verified = await verify_ekyc(payload.reference_id, payload.otp)
-    except EkycError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=str(exc),
-        ) from exc
-
-    if not verified:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid or expired OTP",
-        )
-
-    current_user.is_aadhaar_verified = True
-    current_user.ekyc_reference_id = payload.reference_id
-    await db.commit()
-    await db.refresh(current_user)
-
-    return EkycVerifyResponse(
-        verified=True,
-        reference_id=payload.reference_id,
-        message="Aadhaar verified successfully",
     )

@@ -43,7 +43,6 @@ class UserRead(BaseModel):
     eligibility_status: EligibilityStatus
     next_eligible_date: date | None = None
     is_google_verified: bool
-    is_aadhaar_verified: bool
     created_at: datetime
     updated_at: datetime
 

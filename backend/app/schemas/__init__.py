@@ -1,11 +1,4 @@
-from app.schemas.auth import (
-    EkycInitiateRequest,
-    EkycInitiateResponse,
-    EkycVerifyRequest,
-    EkycVerifyResponse,
-    GoogleAuthRequest,
-    TokenResponse,
-)
+from app.schemas.auth import GoogleAuthRequest, TokenResponse
 from app.schemas.request import (
     BloodRequestCreate,
     BloodRequestCreateResponse,
@@ -21,10 +14,6 @@ from app.schemas.user import (
 )
 
 __all__ = [
-    "EkycInitiateRequest",
-    "EkycInitiateResponse",
-    "EkycVerifyRequest",
-    "EkycVerifyResponse",
     "GoogleAuthRequest",
     "TokenResponse",
     "BloodRequestCreate",

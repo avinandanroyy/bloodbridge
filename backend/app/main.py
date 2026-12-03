@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     logger.info("Starting %s (%s)", settings.app_name, settings.environment)
     if settings.mock_external_apis:
-        logger.info("MOCK_EXTERNAL_APIS is enabled: WhatsApp and eKYC are simulated")
+        logger.info("MOCK_EXTERNAL_APIS is enabled: WhatsApp is simulated")
 
     try:
         async with engine.connect() as connection:

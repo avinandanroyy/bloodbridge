@@ -67,10 +67,6 @@ def upgrade() -> None:
             "is_google_verified", sa.Boolean(), nullable=False, server_default="false"
         ),
         sa.Column(
-            "is_aadhaar_verified", sa.Boolean(), nullable=False, server_default="false"
-        ),
-        sa.Column("ekyc_reference_id", sa.String(length=255), nullable=True),
-        sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
             nullable=False,

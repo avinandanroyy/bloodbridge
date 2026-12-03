@@ -48,11 +48,6 @@ class Settings(BaseSettings):
     meta_whatsapp_verify_token: str = "dev-verify-token"
     meta_graph_base: str = "https://graph.facebook.com/v20.0"
 
-    ekyc_base_url: str = "https://sandbox.ekyc.example.com"
-    ekyc_client_id: str | None = None
-    ekyc_api_key: str | None = None
-    ekyc_mock_otp: str = "123456"
-
     donor_cooldown_days: int = 90
     match_donor_limit: int = 50
 
